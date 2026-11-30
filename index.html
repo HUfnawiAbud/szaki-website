@@ -155,6 +155,34 @@
     --accent-hover: #C9E3EF;
     --accent-ink: #061018;
 
+    /* ------------------------------------------------------------------
+       HARMADIK MÁRKASZÍN — AMETISZT (2026-11-30)
+
+       Az appban ugyanez a lépés megtörtént (lásd a Szaki app
+       src/theme/palette.ts fájljában az "AMETISZT skála" kommentet), és a
+       weboldalnak ugyanazt az identitást kell mutatnia, amit a letöltött
+       app ad — különben a kettő két külön terméknek látszik.
+
+       MIÉRT PONT EZ A SZÍN: kizárásos alapon. Az arany ütközne a
+       figyelmeztetés sárgájával, a korall a hibáéval, a türkiz a sikerével.
+       Az ametiszt egyikkel sem ütközik, és elég messze van a Candy Blue-tól
+       (H≈199°), hogy a szem külön színnek lássa, ne "még egy kéknek".
+
+       A SZABÁLY, AMIT KÖVET — pontosan ugyanaz, mint az appban:
+         KÉK      = akció (amire nyomni/kattintani kell)
+         AMETISZT = státusz, eredmény, prémium (amit valaki kiérdemelt
+                    vagy megvásárolt)
+       Ezért kapja meg itt a RANGLISTA és a Szaki Plus csomag — és ezért
+       NEM kap belőle egyetlen gomb sem.
+       ------------------------------------------------------------------ */
+    --amethyst: #8A74E6;
+    --amethyst-bright: #A796EE;
+    --amethyst-deep: #7257D8;
+    --amethyst-soft: rgba(138,116,230,0.16);
+    --amethyst-line: rgba(138,116,230,0.38);
+    --grad-amethyst: linear-gradient(135deg, #A796EE 0%, #8A74E6 52%, #7257D8 100%);
+    --glow-amethyst: 0 18px 44px -18px rgba(114,87,216,0.55);
+
     /* ÚJ: élénk kék a hangsúlyokhoz */
     --electric: #4FA8FF;
     --electric-soft: rgba(79,168,255,0.15);
@@ -961,17 +989,24 @@
   .rank-bar { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
   .rank-bar > i {
     display: block; height: 100%; width: var(--w); border-radius: 999px;
-    background: linear-gradient(90deg, rgba(178,213,229,.45), rgba(79,168,255,.5));
+    /* ÚJ (2026-11-30): a sáv a candy kékből az ametisztbe fut – így az
+       EGÉSZ ranglista egy színcsaládba kerül, nem csak a dobogós sor. */
+    background: linear-gradient(90deg, rgba(178,213,229,.40), rgba(138,116,230,.55));
   }
   .rank-score { font-family: var(--font-mono); font-size: 12px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
 
-  /* Az első hely: ez a szekció állítása — a jó munka ide visz. */
+  /* Az első hely: ez a szekció állítása — a jó munka ide visz.
+     ÚJ (2026-11-30): AMETISZT, nem kék. A ranglista-helyezés EREDMÉNY, nem
+     akció — nincs mire kattintani rajta. Ugyanez a döntés az appban is
+     megtörtént (app/leaderboard.tsx és mindkét Kezdőlap pontszám-pirulája),
+     tehát aki a weboldalról telepíti az appot, ugyanazt a színt látja
+     ugyanarra a dologra. */
   .rank-row--up .rank-pos {
-    background: var(--grad-accent); border-color: transparent; color: var(--accent-ink);
-    box-shadow: 0 0 0 3px rgba(79,168,255,.18);
+    background: var(--grad-amethyst); border-color: transparent; color: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(138,116,230,.22);
   }
-  .rank-row--up .rank-bar > i { background: var(--grad-accent); }
-  .rank-row--up .rank-score { color: var(--accent); font-weight: 700; }
+  .rank-row--up .rank-bar > i { background: var(--grad-amethyst); }
+  .rank-row--up .rank-score { color: var(--amethyst-bright); font-weight: 700; }
 
   /* A felkúszás: az élre kerülő sor alulról érkezik, és a sávja kitölti
      magát. Egyszer fut le, amikor a szekció láthatóvá válik — nem
@@ -1251,11 +1286,60 @@
   }
   .map-live .leaflet-popup-content { margin: 10px 14px; font-size: 13.5px; font-weight: 600; }
   .map-live .leaflet-popup-close-button { color: var(--text-faint); }
+  /* ====================================================================
+     A SZAKI APP TÉRKÉP-STÍLUSA, SZÓ SZERINT ÁTVÉVE
+     --------------------------------------------------------------------
+     ÚJ (2026-11-28, a tulajdonos kérésére – "olyanra a terkepet ... hogy
+     az appbol kivett kodokat hasznaljuk fel"):
+
+     Az app térképe (app/map/index.tsx) nem natív térkép-komponens, hanem
+     egy WebView, amibe a `src/components/map/szakiMapHtml.ts` tölt
+     HTML-t + CSS-t. Vagyis az app térképe MÁR web-kód – az alábbi
+     értékek onnan származnak, nem utánérzés, hanem ugyanaz:
+
+       • ugyanaz az Esri "World Dark Gray Base" csempekészlet, DE az app
+         CSS-szűrőjével a Szaki sötétkékjére hangolva (eddig a weboldalon
+         szűrő nélkül, nyers szürkén állt – ettől nézett ki idegennek),
+       • külön, halványított FELIRAT-réteg (utca- és városnevek), ami a
+         weboldalról eddig teljesen hiányzott,
+       • vignetta a széleken (mélység),
+       • márkás jelölők: navy korong, világoskék gyűrűvel és fénnyel,
+         pattanó megjelenéssel és lüktető gyűrűvel.
+
+     A jelölők SZÁNDÉKOSAN nem profilképes "szakember"-jelölők, mint az
+     appban: itt kerületeket jelölnek, nem embereket (lásd a térkép
+     alatti feliratot). Az app ugyanezt a vizuális nyelvet használja a
+     NEM-személy jelölőire – így a weboldal az app formanyelvét hozza,
+     anélkül hogy nem létező embereket mutatna.
+     ==================================================================== */
+  .map-live .szaki-base {
+    filter: sepia(.5) hue-rotate(170deg) saturate(1.9) brightness(.64) contrast(1.3);
+  }
+  .map-live .szaki-labels { opacity: .72; }
+  .map-live .map-vignette {
+    position: absolute; inset: 0; pointer-events: none; z-index: 450;
+    background: radial-gradient(120% 80% at 50% 45%, rgba(10,18,32,0) 55%, rgba(5,7,12,.55) 100%);
+  }
+
   .szaki-marker { display: grid; place-items: center; }
-  .szaki-marker span {
-    display: block; width: 13px; height: 13px; border-radius: 50%;
-    background: var(--accent); border: 2px solid var(--bg);
-    box-shadow: 0 0 0 3px rgba(178,213,229,0.22);
+  .sz-pin { position: relative; transform: scale(0); animation: sz-pop .42s cubic-bezier(.22,1.4,.36,1) forwards; }
+  @keyframes sz-pop { to { transform: scale(1); } }
+  .sz-face {
+    width: 34px; height: 34px; border-radius: 50%; box-sizing: border-box;
+    background: #0F1B2E; border: 2.5px solid #B2D5E5;
+    box-shadow: 0 6px 16px rgba(0,0,0,.45), 0 0 0 4px rgba(178,213,229,.14);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .sz-pulse {
+    position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px;
+    border-radius: 50%; pointer-events: none; border: 2px solid rgba(178,213,229,.8);
+    animation: sz-ring 1.6s ease-out infinite;
+  }
+  @keyframes sz-ring { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(2.2); opacity: 0; } }
+  /* Csökkentett mozgás: a jelölő azonnal a helyén van, nem pattan és nem lüktet. */
+  @media (prefers-reduced-motion: reduce) {
+    .sz-pin { animation: none; transform: none; }
+    .sz-pulse { animation: none; opacity: 0; }
   }
   /* "Görgetéssel nagyítás" csak kattintás után — különben elkapná az oldalgörgetést */
   .map-hint {
@@ -1299,6 +1383,29 @@
   .price-card:hover { border-color: var(--line-strong); transform: translateY(-3px); box-shadow: var(--glow-electric); }
   }
   @media (prefers-reduced-motion: reduce) { .price-card { transition: none; } .price-card:hover { transform: none; } }
+
+  /* ------------------------------------------------------------------
+     PRÉMIUM CSOMAGKÁRTYA — AMETISZT (2026-11-30)
+
+     Ugyanaz a döntés, mint az appban: a "Szaki Plusz" jelvény ott is
+     ametisztre váltott, mert addig PONT UGYANOLYAN kék volt, mint minden
+     más — vagyis a FIZETETT kiemelésnek nulla vizuális megkülönböztetése
+     volt. Itt az árlistán ugyanez a baj: a csomagkártyák egyformák voltak,
+     semmi nem mutatta, melyik a magasabb szint, csak az ár.
+
+     SZÁNDÉKOSAN visszafogott: ametiszt SZEGÉLY és halvány felület, nem
+     teli ametiszt kártya. A csomagválasztás maga AKCIÓ — a gombok ezért
+     kékek maradnak. A szín csak azt mondja meg, melyik a prémium, nem
+     azt, hogy hova kell kattintani.
+     ------------------------------------------------------------------ */
+  .price-card--premium {
+    border-color: var(--amethyst-line);
+    background: linear-gradient(180deg, var(--amethyst-soft), transparent 62%), var(--grad-surface), var(--surface);
+  }
+  .price-card--premium .price-tag { color: var(--amethyst-bright); }
+  @media (hover: hover) and (pointer: fine) {
+    .price-card--premium:hover { border-color: var(--amethyst); box-shadow: var(--glow-amethyst); }
+  }
   .price-tag { display: inline-block; font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 10px; }
   .price-amount { font-family: var(--font-display); font-weight: 800; font-size: clamp(19px, 2.4vw, 23px); color: var(--accent); margin-bottom: 12px; }
   .price-card p { font-size: 14px; color: var(--text-soft); }
@@ -2126,7 +2233,7 @@
               <ul class="pf-list"><li class="pf-item"><span class="pf-icon">✓</span><span class="pf-body" data-i18n="arak.std1">Korlátlan ajánlatküldés minden hónapban</span></li><li class="pf-item"><span class="pf-icon">✓</span><span class="pf-body" data-i18n="arak.std2">Közvetlen időpontfoglalások elfogadása</span></li><li class="pf-item"><span class="pf-icon">✓</span><span class="pf-body" data-i18n="arak.std3">Megjelenés a keresési találatokban</span></li><li class="pf-item"><span class="pf-icon">✓</span><span class="pf-body" data-i18n="arak.std4">Elsőként értesülsz az új munkákról a saját kategóriádban</span></li><li class="pf-item"><span class="pf-icon">✓</span><span class="pf-body" data-i18n="arak.std5">„Aktív szakember” jelzés a profilodon</span></li><li class="pf-item"><span class="pf-icon">✓</span><span class="pf-body" data-i18n="arak.std6">Szakmai profil, referenciák és bejegyzések</span></li><li class="pf-item"><span class="pf-icon">✓</span><span class="pf-body" data-i18n="arak.std7">Naptár és üzenetek használata</span></li><li class="pf-item"><span class="pf-icon">✓</span><span class="pf-body" data-i18n="arak.std8">Alap statisztikák</span></li></ul>
             </details>
           </div>
-          <div class="price-card">
+          <div class="price-card price-card--premium">
             <span class="price-tag" data-i18n="arak.plusTag">Szakembereknek: Szaki Plus</span>
             <div class="price-amount" data-i18n="arak.plusAmount">5 990 Ft/hó</div>
             <p data-i18n="arak.plusDesc">Minden a Szaki csomagból, PLUSZ eszközök a nagyobb láthatóságért és több ügyfélért.</p>
@@ -2259,7 +2366,7 @@
               <ul class="pf-list"><li class="pf-item"><span class="pf-icon">✓</span><span class="pf-body" data-i18n="arak.std1">Korlátlan ajánlatküldés minden hónapban</span></li><li class="pf-item"><span class="pf-icon">✓</span><span class="pf-body" data-i18n="arak.std2">Közvetlen időpontfoglalások elfogadása</span></li><li class="pf-item"><span class="pf-icon">✓</span><span class="pf-body" data-i18n="arak.std3">Megjelenés a keresési találatokban</span></li><li class="pf-item"><span class="pf-icon">✓</span><span class="pf-body" data-i18n="arak.std4">Elsőként értesülsz az új munkákról a saját kategóriádban</span></li><li class="pf-item"><span class="pf-icon">✓</span><span class="pf-body" data-i18n="arak.std5">„Aktív szakember” jelzés a profilodon</span></li><li class="pf-item"><span class="pf-icon">✓</span><span class="pf-body" data-i18n="arak.std6">Szakmai profil, referenciák és bejegyzések</span></li><li class="pf-item"><span class="pf-icon">✓</span><span class="pf-body" data-i18n="arak.std7">Naptár és üzenetek használata</span></li><li class="pf-item"><span class="pf-icon">✓</span><span class="pf-body" data-i18n="arak.std8">Alap statisztikák</span></li></ul>
             </details>
           </div>
-          <div class="price-card">
+          <div class="price-card price-card--premium">
             <span class="price-tag" data-i18n="arak.plusTag">Szakembereknek: Szaki Plus</span>
             <div class="price-amount" data-i18n="arak.plusAmount">5 990 Ft/hó</div>
             <p data-i18n="arak.plusDesc">Minden a Szaki csomagból, PLUSZ eszközök a nagyobb láthatóságért és több ügyfélért.</p>
@@ -2830,7 +2937,7 @@
               <ul class="pf-list"><li class="pf-item"><span class="pf-icon">✓</span><span class="pf-body" data-i18n="arak.std1">Korlátlan ajánlatküldés minden hónapban</span></li><li class="pf-item"><span class="pf-icon">✓</span><span class="pf-body" data-i18n="arak.std2">Közvetlen időpontfoglalások elfogadása</span></li><li class="pf-item"><span class="pf-icon">✓</span><span class="pf-body" data-i18n="arak.std3">Megjelenés a keresési találatokban</span></li><li class="pf-item"><span class="pf-icon">✓</span><span class="pf-body" data-i18n="arak.std4">Elsőként értesülsz az új munkákról a saját kategóriádban</span></li><li class="pf-item"><span class="pf-icon">✓</span><span class="pf-body" data-i18n="arak.std5">„Aktív szakember” jelzés a profilodon</span></li><li class="pf-item"><span class="pf-icon">✓</span><span class="pf-body" data-i18n="arak.std6">Szakmai profil, referenciák és bejegyzések</span></li><li class="pf-item"><span class="pf-icon">✓</span><span class="pf-body" data-i18n="arak.std7">Naptár és üzenetek használata</span></li><li class="pf-item"><span class="pf-icon">✓</span><span class="pf-body" data-i18n="arak.std8">Alap statisztikák</span></li></ul>
             </details>
           </div>
-          <div class="price-card">
+          <div class="price-card price-card--premium">
             <span class="price-tag" data-i18n="arak.plusTag">Szakembereknek: Szaki Plus</span>
             <div class="price-amount" data-i18n="arak.plusAmount">5 990 Ft/hó</div>
             <p data-i18n="arak.plusDesc">Minden a Szaki csomagból, PLUSZ eszközök a nagyobb láthatóságért és több ügyfélért.</p>
@@ -3804,13 +3911,41 @@
         attributionControl: true
       });
 
+      // AZ APP TÉRKÉPÉNEK KÉT RÉTEGE — lásd a .szaki-base/.szaki-labels
+      // CSS-blokk fölötti magyarázatot. Alul a sötétszürke alaptérkép (a
+      // CSS-szűrő hangolja Szaki-navyra), fölötte egy halványított
+      // FELIRAT-réteg az utca- és városnevekkel. Eddig csak az alsó réteg
+      // volt itt, szűrő nélkül – ettől volt a weboldal térképe szürke és
+      // névtelen, az appé pedig sötétkék és olvasható.
       L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 16, minZoom: 10,
+        maxZoom: 16, minZoom: 10, className: 'szaki-base',
         attribution: 'Térképadatok &copy; <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a>'
       }).addTo(map);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 16, minZoom: 10, className: 'szaki-labels', pane: 'overlayPane'
+      }).addTo(map);
 
-      var icon = L.divIcon({ className: 'szaki-marker', html: '<span></span>', iconSize: [13, 13] });
-      DISTRICTS.forEach(function (d) {
+      // Vignetta a szélek felé – ugyanaz, mint az appban (mélységet ad).
+      var vignette = document.createElement('div');
+      vignette.className = 'map-vignette';
+      el.parentNode.appendChild(vignette);
+
+      // A jelölő ikonja az app formanyelvével: navy korong, világoskék
+      // gyűrűvel és fénnyel, a szerszámkoffer-ikonnal (az app NEM-személy
+      // jelölője). A ikon SVG-je szó szerint az appból (szakiMapHtml.ts
+      // BRIEFCASE), hogy a két felület ne rajzoljon mást ugyanarra.
+      var BRIEFCASE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1" stroke="#B2D5E5" stroke-width="2" stroke-linecap="round"/><rect x="3" y="6.5" width="18" height="13" rx="3" fill="#B2D5E5"/><rect x="3" y="11" width="18" height="2" fill="#0F1B2E" opacity=".55"/><rect x="10.5" y="10" width="3" height="4" rx="1" fill="#0F1B2E"/></svg>';
+
+      DISTRICTS.forEach(function (d, i) {
+        // Lépcsőzetes pattanás, ahogy az appban – a jelölők nem egyszerre
+        // ugranak be. `reduce` esetén a CSS kikapcsolja az egészet.
+        var delay = reduce ? 0 : i * 70;
+        var html =
+          '<div class="sz-pin" style="animation-delay:' + delay + 'ms">' +
+            '<span class="sz-pulse" style="animation-delay:' + delay + 'ms"></span>' +
+            '<span class="sz-face">' + BRIEFCASE + '</span>' +
+          '</div>';
+        var icon = L.divIcon({ className: 'szaki-marker', html: html, iconSize: [34, 34], iconAnchor: [17, 17] });
         L.marker(d.c, { icon: icon, keyboard: true, title: d.n })
           .addTo(map)
           .bindPopup(d.n);
