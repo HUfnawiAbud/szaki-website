@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="hu" data-privacy-href="/adatvedelem#sutik">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--
+  FUNKCIÓK – RÉSZLETES OLDAL (TERVEZET, 2026-12-11). A tulajdonos kérése:
+  "a weboldalnak jo az iranya, annyi hogy ha funkciokra nyomok nyisson meg egy
+   uj oldalt es reszletesen mutassa be, a terkep legyen ami az appba van
+   vagod 1/1".
+
+  ÉLESÍTVE 2026-12-12: a főoldalról (index.html) és a menüből nyílik. A térkép az app térképének webes mása
+  (assets/szaki-map.js), példaadatokkal. A többi telefon rajzolt vázlat – a
+  valódi képernyőfotók megérkezésekor cserélhetők. Minden állítás az appból
+  van ellenőrizve; szakember- és munkadarabszám sehol nincs.
+-->
+<!-- SEO:START (előállítja: szaki/scripts/build-website-subpages.js – kézzel ne írd át) -->
+<title>Szaki funkciók: ajánlatkérés, időpontfoglalás, térkép, csevegés</title>
+<meta name="description" content="Munka feladása és ajánlatok, időpontfoglalás, térkép a közeli szakemberekkel, titkosított csevegés, személyazonosítás, Szaki Business: a Szaki funkciói.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://szakiapp.com/funkciok">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Szaki">
+<meta property="og:title" content="Szaki funkciók: ajánlatkérés, időpontfoglalás, térkép, csevegés">
+<meta property="og:description" content="Munka feladása és ajánlatok, időpontfoglalás, térkép a közeli szakemberekkel, titkosított csevegés, személyazonosítás, Szaki Business: a Szaki funkciói.">
+<meta property="og:url" content="https://szakiapp.com/funkciok">
+<meta property="og:locale" content="hu_HU">
+<meta property="og:image" content="https://szakiapp.com/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Szaki – megbízható szakember a közeledben">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Szaki funkciók: ajánlatkérés, időpontfoglalás, térkép, csevegés">
+<meta name="twitter:description" content="Munka feladása és ajánlatok, időpontfoglalás, térkép a közeli szakemberekkel, titkosított csevegés, személyazonosítás, Szaki Business: a Szaki funkciói.">
+<meta name="twitter:image" content="https://szakiapp.com/og-image.jpg">
+<meta name="theme-color" content="#F6FAFC">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Szaki",
+      "item": "https://szakiapp.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Funkciók",
+      "item": "https://szakiapp.com/funkciok"
+    }
+  ]
+}
+</script>
+<!-- SEO:END -->
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/assets/szaki.css">
+<link rel="stylesheet" href="/assets/szaki-funkciok.css">
+</head>
+<body class="feat-page">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6l7-3z"/><path d="M9 12l2.2 2.2L15.2 10"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0113 0C18.500 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.500-9.5 6.500S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+    <symbol id="i-brief" viewBox="0 0 24 24"><rect x="3.500" y="7.500" width="17" height="12" rx="2.500"/><path d="M9 7.500V6a2 2 0 012-2h2a2 2 0 012 2v1.500M3.500 13h17"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.500 11.500a8 8 0 01-11.800 7L4 20l1.300-4.300A8 8 0 1120.500 11.500z"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.500" width="16" height="15" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.500l1.800 4.700 4.700 1.800-4.700 1.800L12 16.500l-1.800-4.700L5.500 10l4.700-1.800L12 3.500zM18.500 15.500l.8 2.200 2.200.800-2.200.800-.8 2.200-.8-2.200-2.200-.800 2.200-.800.8-2.200z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.500" r="3.300"/><path d="M2.800 19.500c.6-3.200 3.100-5 6.200-5s5.600 1.800 6.200 5M16 5.500a3.200 3.200 0 010 6.200M18 14.800c1.700.700 2.900 2.300 3.200 4.700"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4.500L3.500 8 7 11.500M3.500 8h13M17 12.500l3.500 3.500-3.500 3.500M20.500 16h-13"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10.500" rx="2"/><path d="M3 7.500h18V10H3zM12 7.500v13M12 7.500c-1.500-3.700-5.500-3.500-5.500-1.200 0 1.200 2 1.200 5.500 1.200zM12 7.500c1.500-3.700 5.500-3.500 5.500-1.200 0 1.200-2 1.200-5.500 1.200z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.800l2.500 5.200 5.700.800-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.800L12 3.800z"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.500 21V4M5.500 4.500c4-2 6 2 10.500 0v8.500c-4.500 2-6.500-2-10.500 0"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="M4 7.500l8 6 8-6"/></symbol>
+    <symbol id="i-id" viewBox="0 0 24 24"><rect x="3" y="5.500" width="18" height="13" rx="2.500"/><circle cx="8.500" cy="11" r="1.900"/><path d="M5.800 15.800c.5-1.500 1.500-2.100 2.700-2.100s2.200.600 2.700 2.100M14 10h4M14 13.500h3"/></symbol>
+    <symbol id="i-face" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M8.800 14.200c.9 1.100 2 1.600 3.200 1.600s2.300-.500 3.200-1.600M9.200 10h.01M14.800 10h.01"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5.500 13.500H11L10 21l8-11h-5.500L13 3z"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.500s6 6.300 6 10.500a6 6 0 01-12 0c0-4.200 6-10.500 6-10.500z"/></symbol>
+    <symbol id="i-brush" viewBox="0 0 24 24"><path d="M14.500 4l5.500 5.500-7.500 7.500-5.500-5.500L14.500 4zM7 11.500L4 20l8.500-3"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-6.500 8 6.500v8.500a1 1 0 01-1 1h-4.500V15h-5v5.500H5a1 1 0 01-1-1V11z"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v13M6.500 12.500L12 18l5.500-5.500"/></symbol>
+    <symbol id="s-apple" viewBox="0 0 24 24"><path d="M17.050 20.280c-.980.950-2.060.800-3.080.350-1.090-.460-2.090-.480-3.240 0-1.440.620-2.200.440-3.070-.350C2.790 15.250 3.510 7.590 9.050 7.310c1.350.070 2.290.740 3.080.800 1.180-.240 2.310-.930 3.570-.840 1.510.120 2.650.720 3.400 1.800-3.120 1.870-2.380 5.980.480 7.130-.570 1.500-1.310 2.990-2.540 4.090zM12.030 7.250c-.150-2.230 1.660-4.070 3.740-4.250.290 2.580-2.340 4.500-3.740 4.250z"/></symbol>
+    <symbol id="s-play" viewBox="0 0 24 24"><path d="M3.300 1.600c-.2.200-.3.500-.3.900v19c0 .400.100.700.300.900l.1.100L14 11.900v-.2L3.400 1.500l-.1.100z"/><path d="M17.400 15.300L14 11.900v-.2l3.400-3.400.1.100 4.100 2.300c1.200.700 1.200 1.800 0 2.400l-4.200 2.200z" opacity=".85"/><path d="M17.500 15.200L14 11.800 3.300 22.500c.4.400 1 .400 1.800 0l12.400-7.300z" opacity=".7"/><path d="M17.500 8.400L5.100 1.200c-.8-.5-1.400-.4-1.800 0L14 11.800l3.500-3.400z" opacity=".55"/></symbol>
+  </defs>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Szaki – kezdőlap"><img src="/szaki-logo.png" alt="" width="34" height="34">Szaki</a>
+    <nav class="nav-links" aria-label="Fő navigáció">
+      <a href="/#hogyan">Hogyan működik</a>
+      <a href="/funkciok" aria-current="page">Funkciók</a>
+      <a href="/szakmak">Szakmák</a>
+      <a href="/#arak">Árak</a>
+      <a href="/segitseg">Segítség</a>
+    </nav>
+    <a class="btn btn-primary" href="/#letoltes">Letöltés</a>
+  </div>
+</header>
+
+<main>
+  <div class="page-hero">
+    <div class="wrap">
+      <a class="back" href="/"><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg>Vissza a kezdőlapra</a>
+      <h1>Minden, amit a Szaki tud</h1>
+      <p>Végigmegyünk rajta, mi történik attól, hogy kiírsz egy munkát, addig, hogy értékeled a szakembert – és azon is, mit kap az, aki a másik oldalon dolgozik. A térképet itt ki is próbálhatod.</p>
+    </div>
+  </div>
+
+  <nav class="jump" aria-label="Ugrás a funkciókhoz">
+    <div class="wrap">
+      <a href="#munka">Munka és ajánlatok</a>
+      <a href="#foglalas">Időpontfoglalás</a>
+      <a href="#terkep">Térkép</a>
+      <a href="#chat">Csevegés</a>
+      <a href="#biztonsag">Azonosítás</a>
+      <a href="#szakembereknek">Szakembereknek</a>
+      <a href="#tovabbi">Felfedezés, meghívás és a többi</a>
+      <a href="#business">Szaki Business</a>
+    </div>
+  </nav>
+
+  <!-- ═══ 1. MUNKA ÉS AJÁNLATOK ═══ -->
+  <section class="feat" id="munka">
+    <div class="wrap">
+      <div class="copy rv">
+        <span class="who c-blue">Ügyfeleknek</span>
+        <h2>Kiírod a munkát, az ajánlatok jönnek hozzád</h2>
+        <p class="lead">Nem kell egyenként felhívni öt szakembert. Egyszer leírod, mit szeretnél, és azok jelentkeznek, akik ráérnek és vállalnák.</p>
+        <ul class="points">
+          <li><span class="dot c-blue"><svg class="ico" aria-hidden="true"><use href="#i-brief"/></svg></span><b>Pár mondat és néhány fotó</b><span class="t">Kiválasztod a szakmát, leírod a feladatot, megadod, mikorra kell, és ha van, a keretet, amiben gondolkodsz.</span></li>
+          <li><span class="dot c-violet"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg></span><b>Ajánlatok egymás mellett</b><span class="t">Minden ajánlatnál látod az árat, az időpontot, a szakember értékelését és a referenciáit. Te döntöd el, kit választasz.</span></li>
+          <li><span class="dot c-green"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg></span><b>A pontos címed védve marad</b><span class="t">A munkánál csak a környék látszik. A pontos címet az a szakember kapja meg, akinek az ajánlatát elfogadtad.</span></li>
+        </ul>
+      </div>
+      <div class="phone rv" aria-hidden="true">
+        <div class="screen"><div class="sb"><span>9:41</span><span>5G</span></div>
+          <div class="scr">
+            <h4>Csaptelep cseréje</h4><div class="sub">Vízszerelés · Budapest, XIII. kerület · holnapra</div>
+            <div class="photos"><i class="c-blue"></i><i class="c-violet"></i><i class="c-green"></i></div>
+            <div class="sub" style="margin-top:12px;font-weight:700;color:#12161D">Beérkezett ajánlatok</div>
+            <div class="card"><div class="row"><span class="avatar c-blue">SG</span><span><b>Szabó Gergő</b><small>★ 5,0 · holnap 9:00</small></span><span class="price">18 000 Ft</span></div></div>
+            <div class="card"><div class="row"><span class="avatar c-violet">KB</span><span><b>Kiss Balázs</b><small>★ 4,8 · holnap 14:00</small></span><span class="price">16 500 Ft</span></div></div>
+            <div class="card"><div class="row"><span class="avatar c-green">HP</span><span><b>Horváth Péter</b><small>★ 4,9 · csütörtök 8:00</small></span><span class="price">20 000 Ft</span></div></div>
+            <div class="foot"><div class="mini-btn">Ajánlat elfogadása</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 2. IDŐPONTFOGLALÁS ═══ -->
+  <section class="feat flip tint" id="foglalas">
+    <div class="wrap">
+      <div class="copy rv">
+        <span class="who c-violet">Ügyfeleknek és szakembereknek</span>
+        <h2>Vagy foglalj időpontot közvetlenül</h2>
+        <p class="lead">Ha már tudod, kihez mennél – fodrász, masszőr, autószerelő –, nem kell ajánlatot kérned. Megnyitod a naptárát, és lefoglalod, ami szabad.</p>
+        <ul class="points">
+          <li><span class="dot c-violet"><svg class="ico" aria-hidden="true"><use href="#i-cal"/></svg></span><b>Valódi szabad időpontok</b><span class="t">A szakember megadja a munkaidejét, a naptár pedig csak azt mutatja, ami tényleg szabad.</span></li>
+          <li><span class="dot c-blue"><svg class="ico" aria-hidden="true"><use href="#i-brief"/></svg></span><b>Látod, mit vállal</b><span class="t">A szakember profilján ott vannak a szolgáltatásai és az induló ára, így foglalás előtt tudod, mire számíts.</span></li>
+          <li><span class="dot c-green"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span><b>A kettő független</b><span class="t">A munkakiírás és a közvetlen foglalás egymás mellett működik: azt használod, amelyik az adott helyzethez illik.</span></li>
+        </ul>
+      </div>
+      <div class="phone rv" aria-hidden="true">
+        <div class="screen"><div class="sb"><span>9:41</span><span>5G</span></div>
+          <div class="scr">
+            <h4>Időpont foglalása</h4><div class="sub">Tóth Mária · Festő, mázoló</div>
+            <div class="days"><span>H<b>14</b></span><span>K<b>15</b></span><span class="on">Sze<b>16</b></span><span>Cs<b>17</b></span><span>P<b>18</b></span></div>
+            <div class="slots"><span>8:00</span><span class="off">9:00</span><span class="on">10:00</span><span>11:00</span><span class="off">13:00</span><span>14:00</span><span>15:00</span><span>16:00</span><span class="off">17:00</span></div>
+            <div class="card"><b>Helyszíni felmérés</b><small>kb. 45 perc · díjmentes</small></div>
+            <div class="foot"><div class="mini-btn">Foglalás: szerda, 10:00</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 3. TÉRKÉP (az app térképe) ═══ -->
+  <section class="feat" id="terkep">
+    <div class="wrap">
+      <div class="copy rv">
+        <span class="who c-blue"><b>ÚJ</b>Mindenkinek</span>
+        <h2>Térkép: ki dolgozik a közeledben?</h2>
+        <p class="lead">Ez ugyanaz a térkép, amit az appban látsz. Próbáld ki: koppints egy jelölőre vagy egy kártyára lent.</p>
+        <ul class="points">
+          <li><span class="dot c-blue"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg></span><b>Szakemberek és munkák egy helyen</b><span class="t">A szakemberek profilképpel és értékeléssel, a nyitott munkák táska ikonnal jelennek meg. Felül szűrhetsz: Mind, Szakemberek vagy Munkák.</span></li>
+          <li><span class="dot c-violet"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg></span><b>Egy koppintás, és ott a lényeg</b><span class="t">Név, szakma, értékelés, távolság és induló ár egy kártyán – innen nyílik a profil, és innen indíthatsz útvonaltervezést.</span></li>
+          <li><span class="dot c-green"><svg class="ico" aria-hidden="true"><use href="#i-swap"/></svg></span><b>Térkép vagy lista</b><span class="t">Ha jobban szereted sorban látni, egy mozdulattal átváltasz távolság szerint rendezett listára.</span></li>
+        </ul>
+        <p class="map-note">A térképen látható nevek, értékelések és árak példák. A weboldal nem kéri el a helyzetedet; az appban ezt te engedélyezed.</p>
+      </div>
+      <div class="mapphone rv">
+        <div class="mapapp" id="mapApp">
+          <div id="szMap" role="application" aria-label="Interaktív térkép Budapestről, példa-szakemberekkel és munkákkal"></div>
+          <div class="vignette"></div>
+          <div class="ui m-top">
+            <button type="button" class="m-round" data-act="x" aria-label="Bezárás"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            <div class="m-seg" role="group" aria-label="Nézet">
+              <button type="button" data-mode="map" aria-pressed="true">Térkép</button>
+              <button type="button" data-mode="list" aria-pressed="false">Lista</button>
+            </div>
+            <button type="button" class="m-round loc" data-act="locate" aria-label="Vissza a saját helyzethez"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="#B2D5E5"/><path d="M12 2.500v3.500M12 18v3.500M2.500 12H6M18 12h3.500"/></svg></button>
+          </div>
+          <div class="ui m-filters" role="group" aria-label="Szűrő">
+            <button type="button" data-filter="all" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></svg>Mind</button>
+            <button type="button" data-filter="professional" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.500" r="3.800"/><path d="M4.500 20c.8-3.800 3.800-5.800 7.500-5.800s6.700 2 7.500 5.800"/></svg>Szakemberek</button>
+            <button type="button" data-filter="job" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="7.500" width="17" height="12" rx="2.500"/><path d="M9 7.500V6a2 2 0 012-2h2a2 2 0 012 2v1.500"/></svg>Munkák</button>
+          </div>
+          <div class="ui m-list" id="mList"></div>
+          <div class="ui m-near"><h5>A közeledben</h5><div class="rail" id="mRail"></div></div>
+          <div class="ui m-sheet" id="mSheet" aria-live="polite"></div>
+          <div class="ui m-toast" id="mToast" role="status"></div>
+          <div class="ui m-state" id="mState" hidden></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 4. CSEVEGÉS ═══ -->
+  <section class="feat flip tint" id="chat">
+    <div class="wrap">
+      <div class="copy rv">
+        <span class="who c-green">Mindenkinek</span>
+        <h2>Csevegés, amit csak ti ketten láttok</h2>
+        <p class="lead">A részleteket az appban beszélitek meg, nem kell telefonszámot cserélni. Az üzenetek végpontok között titkosítottak: a Szaki csapata sem tud beleolvasni.</p>
+        <ul class="points">
+          <li><span class="dot c-green"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg></span><b>Végpontok közötti titkosítás</b><span class="t">Az üzenetet a te telefonod zárja le, és csak a másik fél telefonja tudja kinyitni. Ez a csatolt képekre és fájlokra is igaz.</span></li>
+          <li><span class="dot c-blue"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg></span><b>Nem csak szöveg</b><span class="t">Küldhetsz fotót, videót, hangüzenetet, helyszínt és dokumentumot is – például egy képet a csöpögő csapról vagy az árajánlatot PDF-ben.</span></li>
+          <li><span class="dot c-amber"><svg class="ico" aria-hidden="true"><use href="#i-flag"/></svg></span><b>Jelentés és tiltás</b><span class="t">Ha valaki nem megfelelően viselkedik, a beszélgetésből jelentheted vagy letilthatod.</span></li>
+        </ul>
+      </div>
+      <div class="phone rv" aria-hidden="true">
+        <div class="screen"><div class="sb"><span>9:41</span><span>5G</span></div>
+          <div class="scr">
+            <div class="chat-head"><span class="avatar c-blue">SG</span><span><b style="font:700 13px/1.2 var(--display)">Szabó Gergő</b><small style="font:400 10.5px/1.3 var(--body);color:#6B7686"><svg class="ico"><use href="#i-lock"/></svg>Titkosított beszélgetés</small></span></div>
+            <div class="msgs">
+              <span>Jó napot! Milyen típusú a csaptelep?</span>
+              <span class="me pic"></span>
+              <span class="me">Ez az, a kar alatt csöpög.</span>
+              <span>Értem, van hozzá alkatrészem. Holnap 9-re jó?</span>
+              <span class="me voice"><i style="height:8px"></i><i style="height:14px"></i><i style="height:10px"></i><i style="height:16px"></i><i style="height:7px"></i><i style="height:12px"></i><i style="height:15px"></i><i style="height:9px"></i><i style="height:13px"></i>&nbsp;0:07</span>
+            </div>
+            <div class="composer">Üzenet…<i></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 5. AZONOSÍTÁS ═══ -->
+  <section class="feat" id="biztonsag">
+    <div class="wrap">
+      <div class="copy rv">
+        <span class="who c-green">Mindenkinek</span>
+        <h2>Tudod, kivel van dolgod</h2>
+        <p class="lead">Egy szakember bemegy az otthonodba; szakemberként te is idegenhez mész. Ezért ellenőrizzük, hogy mindenki az, akinek mondja magát.</p>
+        <ul class="points">
+          <li><span class="dot c-green"><svg class="ico" aria-hidden="true"><use href="#i-id"/></svg></span><b>Személyi és élő szelfi</b><span class="t">A személyi igazolványt és egy helyben készített szelfit ember néz át. A döntés után a feltöltött képeket töröljük.</span></li>
+          <li><span class="dot c-blue"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg></span><b>Hitelesített szakember jelvény</b><span class="t">Aki a szakképesítését igazoló iratot is feltölti, és azt elfogadjuk, külön jelvényt kap a profiljára.</span></li>
+          <li><span class="dot c-violet"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg></span><b>Megerősített e-mail-cím</b><span class="t">Munkát feladni csak megerősített e-mail-címmel lehet. Regisztrálni 16 éves kortól lehet.</span></li>
+        </ul>
+      </div>
+      <div class="phone rv" aria-hidden="true">
+        <div class="screen"><div class="sb"><span>9:41</span><span>5G</span></div>
+          <div class="scr">
+            <h4>Azonosítás</h4><div class="sub">Igazold a személyazonosságod</div>
+            <div class="d-doc"><span class="avatar c-blue"><svg class="ico"><use href="#i-id"/></svg></span><span>Személyi igazolvány<small>Feltöltve</small></span><svg class="ico tick"><use href="#i-check"/></svg></div>
+            <div class="d-doc"><span class="avatar c-violet"><svg class="ico"><use href="#i-face"/></svg></span><span>Szelfi<small>Élő kép elkészült</small></span><svg class="ico tick"><use href="#i-check"/></svg></div>
+            <div class="card" style="background:var(--green-bg)"><div class="row"><span class="avatar" style="background:#fff;color:var(--green)"><svg class="ico"><use href="#i-shield"/></svg></span><span><b>Ellenőrzés alatt</b><small>Értesítünk, amint átnéztük.</small></span></div></div>
+            <div class="foot"><div class="mini-btn">Befejezés</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 6. SZAKEMBEREKNEK ═══ -->
+  <section class="feat flip tint" id="szakembereknek">
+    <div class="wrap">
+      <div class="copy rv">
+        <span class="who c-violet"><b>ÚJ</b>Szakembereknek</span>
+        <h2>Munkák böngészése, ajánlat pár koppintással</h2>
+        <p class="lead">Nem kell hirdetned és nem kell várnod a telefonra. Megnézed, milyen munkák vannak a környékeden, és arra jelentkezel, ami belefér az idődbe.</p>
+        <ul class="points">
+          <li><span class="dot c-violet"><svg class="ico" aria-hidden="true"><use href="#i-brief"/></svg></span><b>Nyitott munkák a közeledben</b><span class="t">Egy listában látod a környék nyitott munkáit, leírással és fotókkal. A megbízó elérhetősége és pontos címe az elfogadott ajánlat után jelenik meg.</span></li>
+          <li><span class="dot c-blue"><svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg></span><b>Értesítés az új munkákról</b><span class="t">A saját szakmádban feladott munkákról értesítést kapsz, így az elsők között ajánlhatsz árat.</span></li>
+          <li><span class="dot c-green"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg></span><b>Profil, ami helyetted beszél</b><span class="t">Referenciafotók, bemutatkozás, szolgáltatások és értékelések. Ha szeretnél előrébb kerülni, a profilodat 24 órára ki is emelheted.</span></li>
+        </ul>
+      </div>
+      <div class="phone rv" aria-hidden="true">
+        <div class="screen"><div class="sb"><span>9:41</span><span>5G</span></div>
+          <div class="scr">
+            <h4>Munkák a közelben</h4>
+            <div class="tagrow"><span class="tag c-blue">Vízszerelés</span><span class="tag c-violet">10 km-en belül</span></div>
+            <div class="card"><b>Csaptelep cseréje a konyhában</b><small>XIII. kerület · 1,8 km · holnapra</small><div class="lockline"><svg class="ico"><use href="#i-lock"/></svg>A megbízó adatai elfogadott ajánlat után láthatók</div></div>
+            <div class="card"><b>Mosogató lefolyó dugulás</b><small>VI. kerület · 2,4 km · sürgős</small><div class="tagrow"><span class="tag c-amber">Sürgős</span></div></div>
+            <div class="card"><b>WC-tartály javítása</b><small>Újpest · 5,1 km · a héten</small></div>
+            <div class="foot"><div class="mini-btn">Ajánlatot küldök</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 7. TOVÁBBI FUNKCIÓK ═══ -->
+  <section id="tovabbi">
+    <div class="wrap">
+      <div class="head rv">
+        <h2>És ami még benne van</h2>
+        <p>Kisebb dolgok, amik miatt jó használni.</p>
+      </div>
+      <div class="more">
+        <article class="tile violet rv">
+          <span class="new">ÚJ</span>
+          <span class="badge c-violet"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></span>
+          <h3>Vendég mód: nézz körül regisztráció nélkül</h3>
+          <p>Letöltöd, megnyitod, és már böngészheted a szakembereket és az elkészült munkáikat. Fiókot akkor kérünk, amikor munkát adnál fel, üzennél vagy időpontot foglalnál.</p>
+        </article>
+        <article class="tile blue rv" style="--d:70ms">
+          <span class="badge c-blue"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg></span>
+          <h3>Felfedezés</h3>
+          <p>A szakemberek képekben és videókban mutatják meg az elkészült munkáikat. Ötletet adhat a saját felújításodhoz, és látod, ki milyen minőségben dolgozik. A bejegyzéseket linkkel meg is oszthatod.</p>
+        </article>
+        <article class="tile w2 rv">
+          <span class="badge c-green"><svg class="ico" aria-hidden="true"><use href="#i-swap"/></svg></span>
+          <h3>Egy fiók, két szerep</h3>
+          <p>Ugyanazzal a belépéssel lehetsz ügyfél és szakember is. Az appban egy mozdulattal váltasz a két profilod között.</p>
+        </article>
+        <article class="tile w2 rv" style="--d:70ms">
+          <span class="badge c-amber"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg></span>
+          <h3>Értékelések és ranglista</h3>
+          <p>Értékelni csak lezárt munka után lehet, szakemberenként egyszer. A szakember válaszolhat az értékelésre, a legjobbak pedig a ranglistán is megjelennek.</p>
+        </article>
+        <article class="tile w2 rv" style="--d:140ms">
+          <span class="badge c-info"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>
+          <h3>Kedvencek</h3>
+          <p>Akivel elégedett voltál, elmented, és legközelebb egy koppintással megtalálod.</p>
+        </article>
+        <article class="tile violet rv">
+          <span class="new">ÚJ</span>
+          <span class="badge c-violet"><svg class="ico" aria-hidden="true"><use href="#i-gift"/></svg></span>
+          <h3>Hívj meg egy szakembert</h3>
+          <p>Mindenkinek saját meghívó kódja van. Akit meghívsz, annak az első hónap ingyenes; neked pedig jutalom jár, ha előfizetőként marad. A pontos feltételek az appban, a Meghívás menüben olvashatók.</p>
+        </article>
+        <article class="tile rv" style="--d:70ms">
+          <span class="badge c-blue"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg></span>
+          <h3>Értesítések, három nyelv, sötét mód</h3>
+          <p>Értesítést kapsz új üzenetről, foglalásról és állapotváltozásról. Az app magyarul, angolul és németül érhető el, világos és sötét megjelenéssel.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 8. BUSINESS ═══ -->
+  <section id="business" class="tint">
+    <div class="wrap">
+      <div class="head rv">
+        <h2>Szaki Business: ha csapatban dolgoztok</h2>
+        <p>Szalonoknak, szervizeknek, kivitelező cégeknek. A szakemberek egyéni fiókjai megmaradnak – a cég ezek fölé kerül, nem a helyükre.</p>
+      </div>
+      <div class="more">
+        <article class="tile dark rv">
+          <span class="badge"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg></span>
+          <h3>Csapat és szerepkörök</h3>
+          <ul class="list">
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Meghívod a csapattagokat, és szerepkört adsz nekik</li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Közös cégprofil és szolgáltatáskatalógus árakkal</li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Több telephely egy cég alatt</li>
+          </ul>
+        </article>
+        <article class="tile rv" style="--d:70ms">
+          <span class="badge c-violet"><svg class="ico" aria-hidden="true"><use href="#i-cal"/></svg></span>
+          <h3>Közös naptár és foglalási link</h3>
+          <ul class="list">
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Egy naptárban látod, ki mikor dolgozik</li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Publikus foglalási link, amit bárhová kitehetsz</li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Statisztikák a foglalásokról és az ügyfelekről</li>
+          </ul>
+        </article>
+      </div>
+      <p class="fine rv">Business: 9 990 Ft / hó (legfeljebb 3 szakember, 1 telephely). Business Plusz: 19 990 Ft / hó (legfeljebb 10 szakember, 3 telephely). A Business csomaghoz 14 nap ingyenes próbaidő jár. <a href="/#arak">Minden ár egy helyen →</a></p>
+    </div>
+  </section>
+
+  <!-- ═══ LETÖLTÉS ═══ -->
+  <section id="letoltes">
+    <div class="wrap">
+      <div class="get rv">
+        <div>
+          <h2>Próbáld ki a saját telefonodon</h2>
+          <p>iPhone-ra és Androidra. Ügyfélként ingyenes, és regisztráció nélkül is körülnézhetsz.</p>
+          <div class="stores">
+            <a class="store" href="/go/ios"><svg aria-hidden="true"><use href="#s-apple"/></svg><span><small>Letöltés innen:</small><b>App Store</b></span></a>
+            <a class="store" href="/go/android"><svg aria-hidden="true"><use href="#s-play"/></svg><span><small>Letöltés innen:</small><b>Google Play</b></span></a>
+          </div>
+        </div>
+        <div class="qr"><div id="qr"></div>Olvasd be a telefonoddal</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 HUNEM GROUP Kft. · Szaki</span>
+    <nav aria-label="Lábléc">
+      <a href="/szakmak">Szakmák</a>
+      <a href="/segitseg">Segítség</a>
+      <a href="/segitseg#kapcsolat">Kapcsolat</a>
+      <a href="/aszf">ÁSZF</a>
+      <a href="/adatvedelem">Adatvédelem</a>
+      <button class="footlink" type="button" data-consent-open>Sütibeállítások</button>
+    </nav>
+  </div>
+</footer>
+
+<script src="/vendor/leaflet/leaflet.js" defer></script>
+<script src="/vendor/qrcode.min.js" defer></script>
+<script src="/assets/szaki-map.js" defer></script>
+<script>
+(function () {
+  document.documentElement.classList.add('js');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var nav = document.getElementById('nav');
+  var onScroll = function () { nav.classList.toggle('is-scrolled', window.scrollY > 8); };
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // Megjelenés görgetéskor – a tartalom JS nélkül és rejtett fülön is látszik.
+  var rv = [].slice.call(document.querySelectorAll('.rv'));
+  if (reduce || !('IntersectionObserver' in window)) rv.forEach(function (el) { el.classList.add('in'); });
+  else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    rv.forEach(function (el) { io.observe(el); });
+    setTimeout(function () { rv.forEach(function (el) { el.classList.add('in'); }); }, 2500);
+  }
+
+  // Az ugró-sávban mindig az a gomb kék, amelyik résznél a látogató jár.
+  var links = [].slice.call(document.querySelectorAll('.jump a'));
+  var targets = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  if ('IntersectionObserver' in window) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var i = targets.indexOf(e.target);
+        links.forEach(function (a, k) { a.classList.toggle('on', k === i); });
+        var a = links[i], bar = a.parentNode;
+        bar.scrollTo({ left: a.offsetLeft - bar.clientWidth / 2 + a.clientWidth / 2, behavior: reduce ? 'auto' : 'smooth' });
+      });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    targets.forEach(function (t) { if (t) spy.observe(t); });
+  }
+
+  window.addEventListener('load', function () {
+    var box = document.getElementById('qr');
+    if (!box || typeof window.QRCode !== 'function') { if (box) box.parentNode.style.display = 'none'; return; }
+    try { new window.QRCode(box, { text: 'https://szakiapp.com/letolt.html', width: 148, height: 148, colorDark: '#10202B', colorLight: '#ffffff' }); }
+    catch (err) { box.parentNode.style.display = 'none'; }
+  });
+})();
+</script>
+<!-- TAIL:START -->
+<script src="/consent.js" defer></script>
+<!-- Cloudflare Web Analytics (süti nélküli látogatottságmérés) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "665415fab48f43a3940eb21901627fba"}'></script>
+<!-- TAIL:END -->
+</body>
+</html>

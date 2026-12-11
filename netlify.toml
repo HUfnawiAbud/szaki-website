@@ -76,12 +76,17 @@
 # ÚJ (2026-10-22): a szerződésekben (pl. influenszer-megállapodás 7.1) szereplő
 # szakiapp.com/adatvedelem és szakiapp.com/aszf rövid címek. Az index.html
 # az útvonalból nyitja meg a megfelelő nézetet (initialRoute).
-[[redirects]]
-  from = "/adatvedelem"
-  to = "/index.html"
-  status = 200
-
-[[redirects]]
-  from = "/aszf"
-  to = "/index.html"
-  status = 200
+#
+# KIKAPCSOLVA (2026-12-12, az új weboldal élesítésekor): az ÁSZF és az
+# Adatvédelem már külön, valódi oldal (aszf.html, adatvedelem.html), a Netlify a
+# /aszf és /adatvedelem címen ezeket szolgálja ki. Az új index.html nem tud
+# útvonal alapján nézetet váltani, ezért az átírás rossz oldalra vinne.
+# [[redirects]]
+#   from = "/adatvedelem"
+#   to = "/index.html"
+#   status = 200
+#
+# [[redirects]]
+#   from = "/aszf"
+#   to = "/index.html"
+#   status = 200

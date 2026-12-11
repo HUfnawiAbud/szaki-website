@@ -116,7 +116,11 @@
       '#szaki-consent button:focus-visible,#szaki-consent a:focus-visible{outline:2px solid #4FA8FF;outline-offset:2px}';
     document.head.appendChild(st);
   }
-  function privacyHref() { return '/adatvedelem'; }
+  // UJ (2026-12-11, uj tobboldalas weboldal): az uj oldalak a <html
+  // data-privacy-href="..."> attributummal megadhatjak, hova mutasson a link
+  // (az uj Adatvedelem oldal sutikrol szolo reszere). Attributum nelkul - igy
+  // a regi index.html-en is - minden marad, ahogy volt.
+  function privacyHref() { return document.documentElement.getAttribute('data-privacy-href') || '/adatvedelem'; }
   function close() { if (bar) { bar.remove(); bar = null; } }
   function open() {
     css();
