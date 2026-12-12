@@ -347,6 +347,10 @@ section { padding: 84px 0; }
 .biz .plan span { display: block; margin-top: 4px; font: 800 26px/1.1 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .biz .plan small { display: block; margin-top: 6px; font: 400 14px/1.4 var(--body); color: var(--ink-2); }
 .fine { margin-top: 20px; font-size: 15px; color: var(--ink-3); max-width: 60em; }
+.fine + .fine { margin-top: 10px; }
+/* Meghívós csempe (sötét, lilás felület): a link és a kiemelt összeg fehér – 2026-12-12 */
+.tile.violet p a { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.tile.violet p b { color: #fff; font-weight: 700; white-space: nowrap; }
 @media (max-width: 960px) { .prices, .biz { grid-template-columns: 1fr; } }
 
 /* ── Letöltés ─────────────────────────────────────────────────────────── */
