@@ -96,3 +96,11 @@
   .prof > section.prof-trust { padding: 24px; }
   .prof-hero .stores .store { flex: 1 1 100%; justify-content: center; }
 }
+
+/* ── Jogi oldalak: nyelvváltó (Magyar / English / Deutsch) – 2026-12-12 ── */
+.page-hero .doc-langs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; font-size: 15px; }
+.page-hero .doc-langs a, .doc-langs span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; font: 600 15px/1 var(--body); text-decoration: none; }
+.page-hero .doc-langs a { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); color: var(--ink); }
+.doc-langs span { background: var(--blue-600); color: #fff; }
+@media (hover: hover) and (pointer: fine) { .page-hero .doc-langs a:hover { box-shadow: inset 0 0 0 1.5px var(--blue-400); color: var(--blue-700); text-decoration: none; } }
+.page-hero .doc-note { margin-top: 14px; font-size: 15px; color: var(--ink-3); }

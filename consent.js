@@ -28,7 +28,11 @@
 
   function lang() {
     var l = '';
-    try { l = localStorage.getItem('szaki-lang') || ''; } catch (e) {}
+    // UJ (2026-12-12): az uj oldalakon (ezeken van data-privacy-href) nincs nyelvvalto,
+    // minden oldal egy nyelvu - ott a sav nyelve az OLDAL nyelve (pl. /en/privacy -> angol).
+    // A regi oldalon elmentett nyelvvalasztas (szaki-lang) csak a regi tipusu oldalakon szamit.
+    var fixed = document.documentElement.hasAttribute('data-privacy-href');
+    if (!fixed) { try { l = localStorage.getItem('szaki-lang') || ''; } catch (e) {} }
     if (!l) l = (document.documentElement.getAttribute('lang') || 'hu').slice(0, 2);
     return TEXT[l] ? l : 'hu';
   }
